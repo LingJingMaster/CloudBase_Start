@@ -1,0 +1,194 @@
+<!--index.wxml-->
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="container">
+    <!-- 应用标题 -->
+    <view class="app-header">
+      <text class="app-title">{{motto}}</text>
+      <text class="app-subtitle">创造属于你的AI艺术世界</text>
+    </view>
+
+    <!-- 未登录状态 -->
+    <block wx:if="{{!isLoggedIn}}">
+      <view class="login-section">
+        <view class="login-icon">
+          <t-icon name="user-circle" size="80rpx" color="#0052d9" />
+        </view>
+        <view class="login-text">
+          <text class="login-title">欢迎来到AI画廊</text>
+          <text class="login-desc">请先登录以享受完整功能</text>
+        </view>
+        <t-button 
+          class="login-btn" 
+          theme="primary" 
+          size="large" 
+          icon="logo-wechat"
+          bind:tap="wxLogin">
+          微信快速登录
+        </t-button>
+        
+        <!-- 调试按钮 -->
+        <t-button 
+          class="debug-btn" 
+          theme="light" 
+          size="medium" 
+          bind:tap="testCloudFunction">
+          测试云开发连接
+        </t-button>
+      </view>
+    </block>
+
+    <!-- 注册状态 -->
+    <block wx:elif="{{isRegistering}}">
+      <view class="register-section">
+        <view class="register-header">
+          <text class="register-title">完善个人信息</text>
+          <text class="register-desc">请设置您的头像和昵称</text>
+        </view>
+        
+        <view class="register-form">
+          <!-- 头像选择 -->
+          <view class="avatar-section">
+            <text class="form-label">选择头像</text>
+            <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+              <image class="avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+              <view class="avatar-overlay">
+                <t-icon name="camera" size="40rpx" color="#fff" />
+              </view>
+            </button>
+          </view>
+          
+          <!-- 昵称输入 -->
+          <view class="nickname-section">
+            <text class="form-label">设置昵称</text>
+            <input 
+              type="nickname" 
+              class="nickname-input" 
+              placeholder="请输入您的昵称" 
+              value="{{userInfo.nickName}}"
+              bind:input="onInputChange" 
+              maxlength="20" />
+          </view>
+          
+          <!-- 注册按钮 -->
+          <t-button 
+            class="register-btn" 
+            theme="primary" 
+            size="large"
+            bind:tap="registerUser">
+            完成注册
+          </t-button>
+        </view>
+      </view>
+    </block>
+
+    <!-- 已登录状态 -->
+    <block wx:else>
+      <view class="user-section">
+        <!-- 用户信息卡片 -->
+        <view class="user-card">
+          <view class="user-avatar">
+            <image src="{{userInfo.avatarUrl}}" mode="aspectFill" class="avatar-img"></image>
+            <view class="edit-avatar-btn" bind:tap="editProfile">
+              <t-icon name="edit" size="24rpx" color="#fff" />
+            </view>
+          </view>
+          <view class="user-info">
+            <text class="user-name">{{userInfo.nickName}}</text>
+            <text class="user-welcome">欢迎回来！</text>
+          </view>
+          <view class="user-actions">
+            <t-button 
+              theme="light" 
+              size="small" 
+              bind:tap="logout">
+              注销
+            </t-button>
+          </view>
+        </view>
+
+        <!-- 快捷功能 -->
+        <view class="quick-actions">
+          <view class="action-grid">
+            <navigator url="/pages/create/index" class="action-item">
+              <view class="action-icon">
+                <t-icon name="add-circle" size="60rpx" color="#0052d9" />
+              </view>
+              <text class="action-text">创作图片</text>
+            </navigator>
+            
+            <navigator url="/pages/profile/index" class="action-item">
+              <view class="action-icon">
+                <t-icon name="folder" size="60rpx" color="#00a870" />
+              </view>
+              <text class="action-text">我的画廊</text>
+            </navigator>
+            
+            <view class="action-item" bindtap="bindViewTap">
+              <view class="action-icon">
+                <t-icon name="chart" size="60rpx" color="#ed7b2f" />
+              </view>
+              <text class="action-text">使用记录</text>
+            </view>
+            
+            <navigator url="/pages/home/index" class="action-item">
+              <view class="action-icon">
+                <t-icon name="browse" size="60rpx" color="#e34d59" />
+              </view>
+              <text class="action-text">发现精选</text>
+            </navigator>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 编辑资料弹窗 -->
+    <t-popup visible="{{showEditProfile}}" placement="bottom" bind:visible-change="onEditProfileClose">
+      <view class="edit-profile-popup">
+        <view class="popup-header">
+          <text class="popup-title">编辑资料</text>
+          <view class="popup-close" bind:tap="closeEditProfile">
+            <t-icon name="close" size="32rpx" color="#666" />
+          </view>
+        </view>
+        
+        <view class="edit-form">
+          <!-- 头像编辑 -->
+          <view class="edit-avatar-section">
+            <text class="edit-label">头像</text>
+            <view class="edit-avatar-container">
+              <image src="{{tempUserInfo.avatarUrl}}" mode="aspectFill" class="edit-avatar-img"></image>
+              <button class="edit-avatar-upload" bind:tap="uploadAvatar">
+                <t-icon name="camera" size="32rpx" color="#0052d9" />
+                <text class="upload-text">更换头像</text>
+              </button>
+            </view>
+          </view>
+          
+          <!-- 昵称编辑 -->
+          <view class="edit-nickname-section">
+            <text class="edit-label">昵称</text>
+            <input 
+              type="nickname" 
+              class="edit-nickname-input" 
+              placeholder="请输入昵称" 
+              value="{{tempUserInfo.nickName}}"
+              bind:input="onEditNicknameChange" 
+              maxlength="20" />
+          </view>
+          
+          <!-- 保存按钮 -->
+          <view class="edit-actions">
+            <t-button 
+              class="save-btn" 
+              theme="primary" 
+              size="large"
+              loading="{{uploading}}"
+              bind:tap="saveProfile">
+              {{uploading ? '保存中...' : '保存'}}
+            </t-button>
+          </view>
+        </view>
+      </view>
+    </t-popup>
+  </view>
+</scroll-view>

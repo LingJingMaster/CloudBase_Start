@@ -1,0 +1,135 @@
+<!-- Profile page - Both logged in and not logged in states -->
+<view class="container">
+  <!-- Not logged in state -->
+  <block wx:if="{{!isLoggedIn && !isRegistering}}">
+    <view class="login-container">
+      <view class="login-avatar">
+        <t-avatar image="" icon="user" size="large" />
+      </view>
+      <view class="login-text">请登录查看您的个人画廊</view>
+      <t-button 
+        t-class="login-button" 
+        theme="primary" 
+        icon="logo-wechat" 
+        size="large" 
+        bind:tap="handleLogin">
+        微信一键登录
+      </t-button>
+    </view>
+  </block>
+
+  <!-- Registration state -->
+  <block wx:elif="{{isRegistering}}">
+    <view class="register-container">
+      <view class="register-header">
+        <text class="register-title">完善个人信息</text>
+        <text class="register-desc">请设置您的头像和昵称</text>
+      </view>
+      
+      <view class="register-form">
+        <!-- Avatar selection -->
+        <view class="avatar-section">
+          <text class="form-label">选择头像</text>
+          <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+            <image class="avatar" src="{{tempUserInfo.avatarUrl}}" mode="aspectFill"></image>
+            <view class="avatar-overlay">
+              <t-icon name="camera" size="40rpx" color="#fff" />
+            </view>
+          </button>
+        </view>
+        
+        <!-- Nickname input -->
+        <view class="nickname-section">
+          <text class="form-label">设置昵称</text>
+          <input 
+            type="nickname" 
+            class="nickname-input" 
+            placeholder="请输入您的昵称" 
+            value="{{tempUserInfo.nickName}}"
+            bind:input="onInputChange" 
+            maxlength="20" />
+        </view>
+        
+        <!-- Register button -->
+        <t-button 
+          class="register-btn" 
+          theme="primary" 
+          size="large"
+          bind:tap="registerUser">
+          完成注册
+        </t-button>
+      </view>
+    </view>
+  </block>
+
+  <!-- Logged in state -->
+  <block wx:else>
+    <!-- User profile header -->
+    <view class="profile-header">
+      <t-avatar 
+        class="profile-avatar" 
+        image="{{userInfo.avatarUrl}}" 
+        size="large" />
+      <view class="profile-info">
+        <view class="profile-name">{{userInfo.nickName}}</view>
+        <view class="profile-id">已登录用户</view>
+      </view>
+      <view class="profile-actions">
+        <t-button 
+          theme="light" 
+          size="small" 
+          bind:tap="logout">
+          注销
+        </t-button>
+      </view>
+    </view>
+
+    <!-- Personal gallery section -->
+    <view class="section-header">
+      <text class="section-icon">🖼️</text>
+      <text class="section-title">个人画廊</text>
+      <text class="section-count">({{userImages.length}})</text>
+    </view>
+
+    <!-- Loading state -->
+    <block wx:if="{{loading}}">
+      <view class="loading-container">
+        <t-loading theme="dots" size="40rpx" />
+        <text class="loading-text">加载中...</text>
+      </view>
+    </block>
+
+    <!-- Gallery grid or empty state -->
+    <block wx:elif="{{userImages.length > 0}}">
+      <view class="image-grid">
+        <block wx:for="{{userImages}}" wx:key="id">
+          <view class="image-card" bind:tap="viewImageDetail" data-id="{{item.id}}">
+            <view class="image-container">
+              <image src="{{item.imageUrl}}" mode="aspectFill" lazy-load="true" />
+              <view class="image-overlay">
+                <t-icon name="zoom-in" color="#fff" size="32rpx" />
+              </view>
+            </view>
+            <view class="image-info">
+              <view class="image-prompt">{{item.promptText}}</view>
+              <view class="image-time">{{item.createTime}}</view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </block>
+    <block wx:else>
+      <t-empty 
+        icon="image" 
+        description="您还没有创作任何图片" />
+      <view class="empty-actions">
+        <t-button 
+          theme="primary" 
+          size="medium" 
+          bind:tap="navigateToCreate">
+          开始创作
+        </t-button>
+      </view>
+    </block>
+  </block>
+</view> 
