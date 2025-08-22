@@ -42,8 +42,14 @@
       loading="{{isGenerating}}" 
       disabled="{{!promptText || isGenerating}}" 
       bind:tap="generateImage">
-      生成图片
+      {{isGenerating ? '生成中...' : '生成图片'}}
     </t-button>
+    
+    <!-- Generation Progress -->
+    <view wx:if="{{isGenerating}}" class="progress-container">
+      <view class="progress-text">{{generationProgress}}</view>
+      <view class="progress-tip">图片生成需要一些时间，请耐心等待...</view>
+    </view>
   </view>
   
   <!-- Negative Prompt Section -->

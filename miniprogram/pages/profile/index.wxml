@@ -102,8 +102,8 @@
     <!-- Gallery grid or empty state -->
     <block wx:elif="{{userImages.length > 0}}">
       <view class="image-grid">
-        <block wx:for="{{userImages}}" wx:key="id">
-          <view class="image-card" bind:tap="viewImageDetail" data-id="{{item.id}}">
+        <block wx:for="{{userImages}}" wx:key="_id">
+          <view class="image-card" bind:tap="viewImageDetail" data-id="{{item._id}}">
             <view class="image-container">
               <image src="{{item.imageUrl}}" mode="aspectFill" lazy-load="true" />
               <view class="image-overlay">
@@ -111,7 +111,17 @@
               </view>
             </view>
             <view class="image-info">
-              <view class="image-prompt">{{item.promptText}}</view>
+              <view class="image-prompt">{{item.prompt}}</view>
+              <view class="image-stats">
+                <view class="stat-item">
+                  <text class="stat-icon">👁️</text>
+                  <text class="stat-number">{{item.views}}</text>
+                </view>
+                <view class="stat-item">
+                  <text class="stat-icon">❤️</text>
+                  <text class="stat-number">{{item.likes}}</text>
+                </view>
+              </view>
               <view class="image-time">{{item.createTime}}</view>
             </view>
           </view>

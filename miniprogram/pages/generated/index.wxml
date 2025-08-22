@@ -12,16 +12,40 @@
     <!-- Image preview -->
     <view class="image-preview">
       <image 
-        src="{{generatedImage}}" 
+        src="{{generatedImages[currentImageIndex]}}" 
         mode="aspectFit" 
         show-menu-by-longpress="{{true}}" 
         bind:tap="previewImage" />
+      
+      <!-- 图片信息 -->
+      <view class="image-info">
+        <text class="image-count">{{currentImageIndex + 1}} / {{generatedImages.length}}</text>
+      </view>
+    </view>
+    
+    <!-- 多图切换 -->
+    <view wx:if="{{generatedImages.length > 1}}" class="image-thumbnails">
+      <block wx:for="{{generatedImages}}" wx:key="*this">
+        <image 
+          src="{{item}}" 
+          mode="aspectFill"
+          class="thumbnail {{currentImageIndex === index ? 'active' : ''}}"
+          data-index="{{index}}"
+          bind:tap="switchImage" />
+      </block>
     </view>
     
     <!-- Prompt display -->
     <view class="prompt-card">
-      <view class="prompt-label">提示词</view>
-      <view class="prompt-text">{{promptText}}</view>
+      <view class="prompt-section">
+        <view class="prompt-label">提示词</view>
+        <view class="prompt-text">{{promptText}}</view>
+      </view>
+      
+      <view wx:if="{{negativePrompt}}" class="prompt-section">
+        <view class="prompt-label">负向提示词</view>
+        <view class="prompt-text negative">{{negativePrompt}}</view>
+      </view>
     </view>
     
     <!-- Action buttons -->
@@ -29,22 +53,35 @@
       <t-button 
         theme="light" 
         size="large" 
-        t-class="action-button retry-button" 
-        bind:tap="handleRetry">
-        重新生成
+        t-class="action-button" 
+        loading="{{isRegenerating}}"
+        bind:tap="handleRegenerate">
+        {{isRegenerating ? '生成中...' : '重新生成'}}
       </t-button>
       
       <t-button 
         theme="primary" 
         size="large" 
-        t-class="action-button publish-button" 
+        t-class="action-button" 
         loading="{{isPublishing}}"
-        bind:tap="handlePublish">
-        发布
+        bind:tap="publishWork">
+        {{isPublishing ? '发布中...' : '发布作品'}}
       </t-button>
     </view>
     
-    <view class="tip-text">提示：发布后将显示在首页画廊中</view>
+    <!-- Secondary actions -->
+    <view class="secondary-actions">
+      <t-button 
+        theme="light" 
+        size="medium" 
+        variant="outline"
+        t-class="secondary-button" 
+        bind:tap="saveImage">
+        保存到相册
+      </t-button>
+    </view>
+    
+    <view class="tip-text">💡 长按图片可以分享或保存</view>
   </block>
 </view>
 

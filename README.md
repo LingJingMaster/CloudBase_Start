@@ -11,6 +11,15 @@
 - 个人资料编辑
 - 安全的用户状态管理
 
+### 🎨 AI文生图功能
+- 基于阿里云百炼wan2.2-t2i-plus模型
+- 支持中英文提示词
+- 负向提示词过滤
+- 智能提示词改写
+- 实时生成进度显示
+- 图片保存到相册
+- 重新生成功能
+
 ### 🎨 UI设计
 - 现代化的界面设计
 - 响应式布局
@@ -55,7 +64,8 @@ CloudBase_Start/
 │   └── utils/                  # 工具函数
 ├── cloudfunctions/             # 云函数目录
 │   ├── login/                  # 获取openid
-│   └── userAuth/               # 用户认证相关
+│   ├── userAuth/               # 用户认证相关
+│   └── imageGeneration/        # AI文生图功能
 ├── docs/                       # 文档目录
 │   ├── cloud-setup.md          # 云开发部署指南
 │   ├── avatar-upload-guide.md  # 头像上传功能说明
@@ -81,17 +91,24 @@ cd CloudBase_Start
 2. 在微信开发者工具中打开项目
 3. 配置 `project.config.json` 中的appid
 
-### 4. 部署云函数
+### 4. 配置环境变量
+在云开发控制台设置环境变量：
+- `DASHSCOPE_API_KEY`: 阿里云百炼API Key
+
+### 5. 部署云函数
 ```bash
 # 在微信开发者工具中
 # 右键 cloudfunctions/login 选择"上传并部署：云端安装依赖"
 # 右键 cloudfunctions/userAuth 选择"上传并部署：云端安装依赖"
+# 右键 cloudfunctions/imageGeneration 选择"上传并部署：云端安装依赖"
 ```
 
-### 5. 创建数据库集合
-在云开发控制台创建 `users` 集合
+### 6. 创建数据库集合
+在云开发控制台创建集合：
+- `users`: 用户信息
+- `image_tasks`: 图片生成任务
 
-### 6. 运行项目
+### 7. 运行项目
 在微信开发者工具中编译运行
 
 ## 📋 云开发配置
@@ -99,6 +116,7 @@ cd CloudBase_Start
 ### 云函数列表
 - `login`: 获取用户openid
 - `userAuth`: 用户注册、登录、资料更新
+- `imageGeneration`: AI文生图功能
 
 ### 数据库集合
 - `users`: 用户信息表
@@ -107,6 +125,12 @@ cd CloudBase_Start
   - avatarUrl: 头像URL
   - createTime: 创建时间
   - loginCount: 登录次数
+- `image_tasks`: 图片生成任务表
+  - taskId: 阿里云任务ID
+  - openid: 用户openid
+  - prompt: 提示词
+  - status: 任务状态
+  - results: 生成结果
 
 ### 云存储目录
 - `avatars/`: 用户头像存储目录
@@ -132,6 +156,7 @@ cd CloudBase_Start
 
 - [云开发部署指南](docs/cloud-setup.md)
 - [头像上传功能说明](docs/avatar-upload-guide.md)
+- [AI文生图功能说明](docs/image-generation-setup.md)
 - [故障排除指南](docs/troubleshooting.md)
 
 ## 🤝 贡献指南

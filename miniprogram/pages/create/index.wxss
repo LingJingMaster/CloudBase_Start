@@ -57,4 +57,25 @@
 .generate-button {
   width: 100% !important;
   margin-bottom: 16rpx !important;
+}
+
+.progress-container {
+  margin-top: 32rpx;
+  padding: 24rpx;
+  background: rgba(0, 82, 217, 0.05);
+  border-radius: 12rpx;
+  border: 2rpx solid rgba(0, 82, 217, 0.1);
+  text-align: center;
+}
+
+.progress-text {
+  font-size: 32rpx;
+  color: #0052d9;
+  font-weight: 500;
+  margin-bottom: 8rpx;
+}
+
+.progress-tip {
+  font-size: 26rpx;
+  color: #666;
 } 

@@ -2,10 +2,13 @@
 const app = getApp<IAppOption>()
 
 interface UserImage {
-  id: number;
+  _id: string;
   imageUrl: string;
-  promptText: string;
+  prompt: string;
+  negativePrompt?: string;
   createTime: string;
+  likes: number;
+  views: number;
 }
 
 interface UserInfo {
@@ -167,38 +170,74 @@ Page({
     return result.result;
   },
 
-  // 获取用户图片（暂时使用模拟数据）
-  getUserImages() {
-    this.setData({ loading: true });
-    
-    // 模拟API调用
-    setTimeout(() => {
-      const mockUserImages: UserImage[] = [
-        {
-          id: 1,
-          imageUrl: 'https://picsum.photos/id/243/600/600',
-          promptText: '魔法森林，神秘光芒，梦幻色彩，童话风格',
-          createTime: '2024-01-15 14:30:00'
-        },
-        {
-          id: 2,
-          imageUrl: 'https://picsum.photos/id/244/600/600',
-          promptText: '海边日落，沙滩，椰子树，橙红色天空',
-          createTime: '2024-01-14 16:45:00'
-        },
-        {
-          id: 3,
-          imageUrl: 'https://picsum.photos/id/247/600/600',
-          promptText: '猫咪探险家，宇宙背景，太空服，动漫风格',
-          createTime: '2024-01-13 10:20:00'
-        }
-      ];
+  // 获取用户的发布作品
+  async getUserImages() {
+    try {
+      this.setData({ loading: true });
 
-      this.setData({
-        userImages: mockUserImages,
-        loading: false
+      console.log('开始获取用户作品:', app.globalData.openid);
+      
+      const result = await this.callCloudFunction('getUserWorks', {
+        openid: app.globalData.openid
       });
-    }, 800);
+
+      if (result.success) {
+        console.log('用户作品获取成功:', result.data);
+        
+        const userImages = result.data.map((item: any) => ({
+          _id: item._id,
+          imageUrl: item.imageUrl,
+          prompt: item.prompt,
+          negativePrompt: item.negativePrompt,
+          createTime: this.formatTime(item.createTime),
+          likes: item.likes || 0,
+          views: item.views || 0
+        }));
+
+        this.setData({
+          userImages: userImages,
+          loading: false
+        });
+      } else {
+        throw new Error(result.error);
+      }
+
+    } catch (error) {
+      console.error('获取用户作品失败:', error);
+      this.setData({
+        loading: false,
+        userImages: []
+      });
+      
+      wx.showToast({
+        title: '加载失败',
+        icon: 'none'
+      });
+    }
+  },
+
+  // 格式化时间
+  formatTime(date: any) {
+    if (!date) return '';
+    
+    const time = new Date(date);
+    const now = new Date();
+    const diff = now.getTime() - time.getTime();
+    
+    // 转换为分钟
+    const minutes = Math.floor(diff / (1000 * 60));
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+    
+    if (minutes < 60) {
+      return `${minutes}分钟前`;
+    } else if (hours < 24) {
+      return `${hours}小时前`;
+    } else if (days < 30) {
+      return `${days}天前`;
+    } else {
+      return time.toLocaleDateString();
+    }
   },
 
   // 注销登录

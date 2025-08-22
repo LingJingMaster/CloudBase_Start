@@ -165,6 +165,27 @@
   margin-bottom: 8rpx;
 }
 
+.image-stats {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.stat-icon {
+  font-size: 20rpx;
+}
+
+.stat-number {
+  font-size: 24rpx;
+  color: #666;
+}
+
 .image-time {
   font-size: 22rpx;
   color: #999;
